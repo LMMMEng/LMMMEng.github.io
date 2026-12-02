@@ -186,81 +186,82 @@
     });
   }
 
-  /* ---------- News scrollbar ---------- */
-  var newsPanel = document.querySelector(".news-panel");
-  var newsBar = document.querySelector(".news-bar");
-  var newsThumb = document.querySelector(".news-bar__thumb");
+  /* ---------- News expand ---------- */
+  var newsShell = document.querySelector(".news-shell");
+  var newsList = document.querySelector(".news-list");
+  var newsToggle = document.querySelector(".news-toggle");
 
-  if (newsPanel && newsBar && newsThumb) {
-    var dragging = false;
-    var dragStartY = 0;
-    var dragStartScroll = 0;
-    var maxThumbTop = 0;
+  if (newsShell && newsList && newsToggle) {
+    var newsItems = Array.prototype.slice.call(newsList.children);
+    var newsVisible = 0;
+    var newsExpanded = false;
+    var newsCollapsed = 0;
 
-    var updateThumb = function () {
-      var trackHeight = newsBar.clientHeight;
-      var visibleRatio = newsPanel.clientHeight / Math.max(newsPanel.scrollHeight, 1);
-      var thumbHeight = Math.max(36, Math.round(trackHeight * visibleRatio));
-      maxThumbTop = Math.max(0, trackHeight - thumbHeight);
-
-      var maxScroll = newsPanel.scrollHeight - newsPanel.clientHeight;
-      var top = maxScroll > 0 ? (newsPanel.scrollTop / maxScroll) * maxThumbTop : 0;
-
-      newsThumb.style.height = thumbHeight + "px";
-      newsThumb.style.transform = "translateY(" + top + "px)";
+    var computeCollapsed = function () {
+      var limit = window.matchMedia("(max-width: 720px)").matches ? 520 : 560;
+      var listTop = newsList.getBoundingClientRect().top;
+      var height = 0;
+      var visible = 0;
+      newsItems.forEach(function (item, index) {
+        var bottom = item.getBoundingClientRect().bottom - listTop;
+        if (bottom <= limit) {
+          height = bottom;
+          visible = index + 1;
+        }
+      });
+      newsVisible = visible;
+      return height;
     };
 
-    newsPanel.addEventListener("scroll", updateThumb, { passive: true });
-    window.addEventListener("resize", updateThumb);
+    var applyCollapsed = function () {
+      newsCollapsed = computeCollapsed();
+      newsList.style.maxHeight = newsCollapsed + "px";
+    };
 
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(updateThumb).observe(newsPanel.querySelector(".news-list"));
-    }
+    var setNewsHidden = function (hidden) {
+      newsItems.forEach(function (item, index) {
+        if (hidden && index >= newsVisible) item.setAttribute("inert", "");
+        else item.removeAttribute("inert");
+      });
+    };
+
+    applyCollapsed();
+    setNewsHidden(true);
+
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(updateThumb);
+      document.fonts.ready.then(function () {
+        if (!newsExpanded) {
+          applyCollapsed();
+          setNewsHidden(true);
+        }
+      });
     }
-    updateThumb();
 
-    newsThumb.addEventListener("pointerdown", function (event) {
-      event.preventDefault();
-      dragging = true;
-      dragStartY = event.clientY;
-      dragStartScroll = newsPanel.scrollTop;
-      newsThumb.classList.add("is-dragging");
-      if (newsThumb.setPointerCapture) {
-        newsThumb.setPointerCapture(event.pointerId);
-      }
-    });
+    newsToggle.addEventListener("click", function () {
+      newsExpanded = !newsExpanded;
+      newsToggle.setAttribute("aria-expanded", String(newsExpanded));
 
-    newsThumb.addEventListener("pointermove", function (event) {
-      if (!dragging) return;
-      var maxScroll = newsPanel.scrollHeight - newsPanel.clientHeight;
-      if (maxThumbTop <= 0 || maxScroll <= 0) return;
-      var delta = event.clientY - dragStartY;
-      newsPanel.scrollTop = dragStartScroll + (delta / maxThumbTop) * maxScroll;
-    });
-
-    var endDrag = function (event) {
-      if (!dragging) return;
-      dragging = false;
-      newsThumb.classList.remove("is-dragging");
-      if (newsThumb.releasePointerCapture && event.pointerId !== undefined) {
-        try {
-          newsThumb.releasePointerCapture(event.pointerId);
-        } catch (error) {
-          /* ignore */
+      if (newsExpanded) {
+        setNewsHidden(false);
+        newsList.style.maxHeight = newsList.scrollHeight + "px";
+      } else {
+        newsList.style.maxHeight = newsList.scrollHeight + "px";
+        void newsList.offsetHeight;
+        applyCollapsed();
+        setNewsHidden(true);
+        if (newsShell.getBoundingClientRect().top < 0) {
+          newsShell.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }
-    };
+    });
 
-    newsThumb.addEventListener("pointerup", endDrag);
-    newsThumb.addEventListener("pointercancel", endDrag);
-
-    newsBar.addEventListener("pointerdown", function (event) {
-      if (event.target === newsThumb) return;
-      var rect = newsBar.getBoundingClientRect();
-      var ratio = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
-      newsPanel.scrollTop = ratio * (newsPanel.scrollHeight - newsPanel.clientHeight);
+    window.addEventListener("resize", function () {
+      if (newsExpanded) {
+        newsList.style.maxHeight = newsList.scrollHeight + "px";
+      } else {
+        applyCollapsed();
+        setNewsHidden(true);
+      }
     });
   }
 
