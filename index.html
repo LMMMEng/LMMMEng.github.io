@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/web_icon_16x16.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/web_icon_180x180.png?v=3">
 <link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261124">
+<link rel="stylesheet" href="assets/css/style.css?v=20261202">
 
 <script>
   (function () {
@@ -55,6 +55,7 @@
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -176,10 +177,15 @@
       </header>
 
       <div class="news-shell reveal">
-        <div class="news-panel" role="region" aria-label="News — scroll for more" tabindex="0">
-          <div class="news-list">
+        <div class="news-panel">
+          <div class="news-body">
+            <div class="news-list" id="news-list">
           <article class="news-item">
-                        <time class="news-date" datetime="2026-10">2026.10</time>
+                        <time class="news-date" datetime="2026-12">2026.12</time>
+                        <p class="news-text"><span class="news-ico" aria-hidden="true">🎉</span> <code>Two</code> paper are accepted by <a href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a>.</p>
+                      </article>
+          <article class="news-item">
+                        <time class="news-date" datetime="2026-11">2026.11</time>
                         <p class="news-text"><span class="news-ico" aria-hidden="true">🎉</span> <code>One</code> paper is accepted by <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34">TPAMI</a>.</p>
                       </article>
           <article class="news-item">
@@ -258,9 +264,18 @@
                         <time class="news-date" datetime="2024-01">2024.01</time>
                         <p class="news-text"><span class="news-ico" aria-hidden="true">👨‍🎓</span> I commenced my PhD studies at <a href="https://www.hku.hk/">HKU</a>.</p>
                       </article>
+            </div>
+          </div>
+          <div class="news-footer">
+            <button class="news-toggle" type="button" aria-expanded="false" aria-controls="news-list">
+              <span class="news-toggle__label">
+                <span class="news-toggle__label-more">Show All Updates</span>
+                <span class="news-toggle__label-less">Show Fewer Updates</span>
+              </span>
+              <span class="news-toggle__icon" aria-hidden="true"><svg class="icon"><use href="#i-chevron"/></svg></span>
+            </button>
           </div>
         </div>
-        <div class="news-bar" aria-hidden="true"><span class="news-bar__thumb"></span></div>
       </div>
     </div>
   </section>
@@ -525,6 +540,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js"></script>
+<script src="assets/js/main.js?v=20261202"></script>
 </body>
 </html>
