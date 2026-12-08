@@ -809,14 +809,15 @@ code {
 .pub__oral {
   display: inline-flex;
   align-items: center;
-  width: fit-content;
-  margin-top: 2px;
-  padding: 4px 10px;
+  justify-content: center;
+  align-self: stretch;
+  margin-top: 4px;
+  padding: 6px 10px;
   border-radius: 999px;
   background: var(--gold);
   color: #fffdf7;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.02em;
@@ -1284,6 +1285,10 @@ html[data-theme="dark"] .link-pill--code:hover { color: #0c0e10; }
   }
   .pub__stamp::before { height: 2px; }
   .pub__venue { font-size: 20px; }
+  .pub__oral {
+    align-self: center;
+    margin-top: 0;
+  }
 
   .exp-item {
     grid-template-columns: minmax(0, 1fr);
